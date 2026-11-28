@@ -5,6 +5,7 @@ import { createSettings } from "./settings.js";
 import { createVoice } from "./voice.js";
 import { createUsage } from "./usage.js";
 import { createNotify } from "./notify.js";
+import { createInstall } from "./install.js";
 import { createGeneral } from "./general.js";
 import { createWords } from "./words.js";
 import { makeTitle, matchesTerms, searchTerms, snippet } from "./chats.js";
@@ -53,6 +54,9 @@ const els = {
 	viewerShare: $("viewerShare"),
 	prefsBtn: $("prefsBtn"),
 	notifyCard: $("notifyCard"),
+	installCard: $("installCard"),
+	installAllow: $("installAllow"),
+	installLater: $("installLater"),
 	notifyAllow: $("notifyAllow"),
 	notifyLater: $("notifyLater"),
 	modelBtn: $("modelBtn"),
@@ -159,7 +163,24 @@ const voice = createVoice({
 
 const usage = createUsage({ storage, el, api, canFetch: () => Boolean(state.token), button: els.usage });
 
-const notify = createNotify({ storage, api, toast, card: els.notifyCard, allow: els.notifyAllow, later: els.notifyLater });
+const notify = createNotify({
+	storage,
+	api,
+	toast,
+	card: els.notifyCard,
+	allow: els.notifyAllow,
+	later: els.notifyLater,
+	onCardDone: () => install.offerCard(),
+});
+
+const install = createInstall({
+	storage,
+	toast,
+	card: els.installCard,
+	allow: els.installAllow,
+	later: els.installLater,
+	canShowCard: () => els.notifyCard.hidden,
+});
 
 const backup = createBackup({ db, storage });
 
@@ -179,6 +200,7 @@ const general = createGeneral({
 	el,
 	icon,
 	notify,
+	install,
 	words,
 	backup,
 	picker: els.backupFile,
@@ -187,6 +209,8 @@ const general = createGeneral({
 });
 
 function init() {
+	// Chrome offers to install the app only once this worker controls the page (sw.js).
+	navigator.serviceWorker?.register("/sw.js").catch(() => {});
 	fitViewport();
 	bindEvents();
 	els.input.enterKeyHint = COARSE ? "enter" : "send";

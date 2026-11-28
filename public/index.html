@@ -51,6 +51,7 @@
 		<symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M9 9v2a3 3 0 0 0 5 2.2M15 9.3V6a3 3 0 0 0-5.7-1.3"/><path d="M5 11a7 7 0 0 0 11.2 5.6M19 11a7 7 0 0 1-.6 2.8M12 18v3"/></symbol>
 		<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
 		<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+		<symbol id="i-install" viewBox="0 0 24 24"><path d="M12 4v10.5M7.5 10l4.5 4.5 4.5-4.5"/><path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/></symbol>
 		<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></symbol>
 		<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7l4-4 4 4"/><path d="M7 11H5.5A1.5 1.5 0 0 0 4 12.5v6A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H17"/></symbol>
 		<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
@@ -89,6 +90,14 @@
 				<div class="notify-actions">
 					<button type="button" class="text-link" id="notifyLater">Not now</button>
 					<button type="button" class="notify-allow" id="notifyAllow">Allow</button>
+				</div>
+			</div>
+			<div class="notify-card" id="installCard" role="region" aria-label="Install Thread" hidden>
+				<svg><use href="#i-install"/></svg>
+				<p><b>Install Thread?</b> It gets its own icon on your home screen and opens without the browser's address bar.</p>
+				<div class="notify-actions">
+					<button type="button" class="text-link" id="installLater">Not now</button>
+					<button type="button" class="notify-allow" id="installAllow">Install</button>
 				</div>
 			</div>
 			<div class="tool-chips" id="toolChips">

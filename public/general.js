@@ -1,5 +1,5 @@
 // Settings page: system and developer instructions sent with every chat, banned words, notifications for this
-// device, appearance, and backups of the chats and settings.
+// device, installing the app, appearance, and backups of the chats and settings.
 
 import { MAX_WORDS } from "./words.js";
 import { BackupError } from "./chats.js";
@@ -19,6 +19,12 @@ const NOTIFY_TEXT = {
 	off: ALERTS_TEXT,
 	unsupported: "This browser can't show notifications from Thread. On iPhone, add Thread to your Home Screen first.",
 	blocked: "Notifications are blocked for Thread. Allow them in your device's settings, then come back here.",
+};
+const INSTALL_TEXT = {
+	installed: "Thread is installed on this device.",
+	ready: "Adds Thread to your home screen. It opens in its own window, without the browser's address bar.",
+	ios: "In Safari, tap Share, then Add to Home Screen.",
+	manual: "Open the browser's menu and choose Install app or Add to Home screen.",
 };
 
 /** A switch row (the markup of the voice picker's). Returns { row, set(checked), setSub(text) }. */
@@ -49,13 +55,18 @@ export function switchRow(el, { title, sub, checked, onToggle }) {
 const plural = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 const megabytes = (bytes) => (bytes < 1048576 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1048576).toFixed(1)} MB`);
 
-/** deps: { storage, el, icon, notify, words, backup, picker, onImport, currentModel }. picker: the file input for imports. */
+/**
+ * deps: { storage, el, icon, notify, install, words, backup, picker, onImport, currentModel }. picker: the file input
+ * for imports.
+ */
 export function createGeneral(deps) {
-	const { storage, el, icon, notify, words, backup, picker, onImport, currentModel } = deps;
+	const { storage, el, icon, notify, install, words, backup, picker, onImport, currentModel } = deps;
 	let instructions = storage.get(KEY_INSTRUCTIONS) || "";
 	let developer = storage.get(KEY_DEVELOPER) || "";
 	// Where the backup group reports progress; it is drawn anew each time Settings opens.
 	let sayData = () => {};
+	// Stops the install group of the last time Settings was drawn from following the install status.
+	let unwatchInstall = () => {};
 	picker.addEventListener("change", () => {
 		const [file] = picker.files;
 		picker.value = "";
@@ -68,7 +79,7 @@ export function createGeneral(deps) {
 		/** Sent as a developer message, or appended to the system message on models that don't follow one. */
 		developer: () => developer.trim(),
 		render(container) {
-			container.replaceChildren(instructionsGroup(), wordsGroup(), notificationsGroup(), appearanceGroup(), dataGroup());
+			container.replaceChildren(instructionsGroup(), wordsGroup(), notificationsGroup(), installGroup(), appearanceGroup(), dataGroup());
 		},
 	};
 
@@ -249,6 +260,24 @@ export function createGeneral(deps) {
 		};
 		sync();
 		return group("Notifications", sw.row);
+	}
+
+	function installGroup() {
+		const btn = el("button", "set-btn", "Install");
+		btn.type = "button";
+		btn.addEventListener("click", () => install.prompt());
+		const btns = el("div", "set-btns");
+		btns.append(btn);
+		const hint = el("p", "hint");
+		const sync = () => {
+			const status = install.status();
+			btns.hidden = status !== "ready";
+			hint.textContent = INSTALL_TEXT[status];
+		};
+		unwatchInstall();
+		unwatchInstall = install.onChange(sync);
+		sync();
+		return group("Install app", btns, hint);
 	}
 
 	function dataGroup() {
