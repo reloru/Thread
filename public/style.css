@@ -607,7 +607,7 @@ svg {
 .editing svg { width: 16px; height: 16px; color: var(--accent); }
 .editing p { flex: 1; min-width: 0; margin: 0; }
 
-/* One-time request to allow notifications, above the chips. */
+/* One-time requests above the chips: allow notifications, install the app. */
 .notify-card {
 	display: grid;
 	grid-template-columns: auto 1fr;

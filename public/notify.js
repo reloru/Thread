@@ -12,7 +12,7 @@ const decodeKey = (b64url) => {
 	return Uint8Array.from(atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4)), (c) => c.charCodeAt(0));
 };
 
-/** deps: { storage, api, toast, card, allow, later } */
+/** deps: { storage, api, toast, card, allow, later, onCardDone }. onCardDone runs once the card is answered. */
 export function createNotify(deps) {
 	const { storage, api, toast, card } = deps;
 	const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -56,10 +56,11 @@ export function createNotify(deps) {
 		}
 	}
 
-	deps.allow.addEventListener("click", () => enable());
+	deps.allow.addEventListener("click", () => enable().finally(() => deps.onCardDone?.()));
 	deps.later.addEventListener("click", () => {
 		card.hidden = true;
 		storage.set(KEY_LATER, String(Date.now() + LATER_MS));
+		deps.onCardDone?.();
 	});
 
 	return {
