@@ -53,3 +53,19 @@ test("checkPage reloads a mismatched page once, then shows a message instead of 
 	assert.deepEqual(second.calls.replace, []);
 	assert.equal(second.calls.shown.className, "lock");
 });
+
+test("theme.js moves a plain-http page to https, except on local dev hosts", async () => {
+	const { runInNewContext } = await import("node:vm");
+	const src = readFileSync(new URL("theme.js", pub), "utf8");
+	const run = (href) => {
+		const url = new URL(href);
+		const replaced = [];
+		const location = { protocol: url.protocol, hostname: url.hostname, host: url.host, pathname: url.pathname, search: url.search, hash: url.hash, replace: (u) => replaced.push(u) };
+		const document = { documentElement: { dataset: {} }, querySelectorAll: () => [] };
+		runInNewContext(src, { location, document, localStorage: { getItem: () => null } });
+		return replaced;
+	};
+	assert.deepEqual(run("http://thread.reloru.workers.dev/?chat=1#x"), ["https://thread.reloru.workers.dev/?chat=1#x"]);
+	assert.deepEqual(run("https://thread.reloru.workers.dev/"), []);
+	for (const local of ["http://localhost:8787/", "http://127.0.0.1:8787/", "http://[::1]:8787/"]) assert.deepEqual(run(local), [], local);
+});

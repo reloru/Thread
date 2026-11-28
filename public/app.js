@@ -1000,6 +1000,9 @@ async function send() {
 	state.busy = true;
 	try {
 		await sendNow();
+	} catch (err) {
+		console.error(err);
+		toast(`Couldn't send: ${err.message || err}`);
 	} finally {
 		state.busy = false;
 	}
@@ -1157,6 +1160,9 @@ async function regenerate() {
 	state.busy = true;
 	try {
 		await regenerateNow();
+	} catch (err) {
+		console.error(err);
+		toast(`Couldn't regenerate: ${err.message || err}`);
 	} finally {
 		state.busy = false;
 	}

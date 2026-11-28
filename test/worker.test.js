@@ -87,6 +87,19 @@ test("rejects missing or wrong passcode", async () => {
 	assert.match((await auth.json()).token, /^t1\.[\w-]{22}\.[\w-]{43}$/);
 });
 
+test("refuses the API over plain http, except on local dev hosts", async () => {
+	const { env, guard } = makeEnv();
+	const http = (host, path, init) => new Request(`http://${host}${path}`, { headers: { authorization: `Bearer ${PASS}` }, ...init });
+	const auth = await worker.fetch(http("thread.test", "/api/auth", { method: "POST" }), env);
+	assert.equal(auth.status, 403);
+	assert.equal((await auth.json()).error, "This connection isn't secure. Open https://thread.test instead.");
+	assert.equal(guard.attempts, 0, "the passcode is not checked");
+	assert.equal(await (await worker.fetch(http("thread.test", "/"), env)).text(), "asset");
+	for (const host of ["localhost:8787", "127.0.0.1:8787", "[::1]:8787"]) {
+		assert.equal((await worker.fetch(http(host, "/api/models"), env)).status, 200, host);
+	}
+});
+
 test("fails closed when PASSCODE is unset", async () => {
 	const { env } = makeEnv({ PASSCODE: undefined });
 	assert.equal((await worker.fetch(req("/api/models", { pass: "" }), env)).status, 503);

@@ -24,11 +24,16 @@ export const DOCUMENT_EXTENSIONS = [
 const IMAGE_PREFIX = /^data:image\/(png|jpeg|webp|gif);base64,/;
 const IMAGE_PLACEHOLDER = "[An image was attached here, but the current model cannot view images.]";
 const IMAGE_DROPPED = "[An earlier image was omitted to stay within the per-request image limit.]";
+// The dev server and `wrangler dev` serve plain http on these.
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 export default {
 	async fetch(request, env, ctx) {
 		const url = new URL(request.url);
 		if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+		if (url.protocol === "http:" && !LOCAL_HOSTS.has(url.hostname)) {
+			return json({ error: `This connection isn't secure. Open https://${url.host} instead.` }, 403);
+		}
 		try {
 			return await api(request, env, url, ctx);
 		} catch (err) {
